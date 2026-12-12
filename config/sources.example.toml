@@ -1,0 +1,32 @@
+# The Notion tables to import. Copy this file to sources.toml and fill it in.
+# To import another table, share it with your Notion integration and add a [[notion]] block.
+
+[[notion]]
+label = "Brands"
+data_source_id = "00000000-0000-0000-0000-000000000000"
+segment = "brand"        # "brand" or "youtuber"
+
+# Which Notion column fills which contacts column
+[notion.columns]
+name = "Brand Name"
+email = "Email"
+url = "Website"
+niche = "Niche"
+sub_niche = "Sub-Niche"
+emailed = "Emailed"
+followed_up = "Follow Up"
+replied = "Replied"
+
+[[notion]]
+label = "YouTubers"
+data_source_id = "00000000-0000-0000-0000-000000000000"
+segment = "youtuber"
+niche = "Horror"         # used for every row, when the table has no niche column
+
+[notion.columns]
+name = "YouTube Name"
+email = "Email"
+url = "YouTube URL"
+emailed = "Emailed"
+followed_up = "Follow up"
+replied = "Replied"
