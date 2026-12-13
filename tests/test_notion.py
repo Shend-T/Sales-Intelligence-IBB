@@ -58,6 +58,10 @@ def test_page_without_name_is_skipped():
     assert parse_page(page(name=""), SOURCE) is None
 
 
+def test_row_in_skip_names_is_skipped():
+    assert parse_page(page(name="Template"), {**SOURCE, "skip_names": ["Template"]}) is None
+
+
 def test_renamed_notion_column_gives_a_clear_error():
     source = {**SOURCE, "columns": {**SOURCE["columns"], "email": "E-mail"}}
     with pytest.raises(KeyError, match="E-mail"):

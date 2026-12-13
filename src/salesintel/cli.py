@@ -1,11 +1,12 @@
 """The `salesintel` command."""
 
 import typer
+from imap_tools import MailBox
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
 from salesintel.config import PROJECT_DIR, settings
-from salesintel.ingest import notion
+from salesintel.ingest import mailbox, notion
 
 app = typer.Typer(no_args_is_help=True, help="Sales intelligence for outreach emails.")
 ingest = typer.Typer(no_args_is_help=True, help="Bring data in.")
@@ -27,7 +28,27 @@ def ingest_notion() -> None:
             notion.load_sources(path), settings.notion_token, session
         )
     typer.echo(f"Added {summary.added}, updated {summary.updated} contacts.")
-    if summary.unnamed:
-        typer.echo(f"Skipped {summary.unnamed} rows with no name.")
+    if summary.skipped:
+        typer.echo(f"Skipped {summary.skipped} rows with no name or listed in skip_names.")
     for pair in summary.combined:
         typer.echo(f"Combined (same email): {pair}")
+
+
+@ingest.command("email")
+def ingest_email() -> None:
+    """Copy new emails from the mailbox, without changing anything in it."""
+    if not (settings.imap_user and settings.imap_password):
+        raise typer.BadParameter("IMAP_USER or IMAP_PASSWORD is empty in .env")
+
+    login = MailBox(settings.imap_host, timeout=60).login(
+        settings.imap_user, settings.imap_password, initial_folder=None
+    )
+    with login as box, Session(create_engine(settings.database_url)) as session, session.begin():
+        summary = mailbox.import_messages(
+            box, settings.imap_folders, settings.imap_user, session
+        )
+    for folder in settings.imap_folders:
+        typer.echo(f"{folder}: {summary.added[folder]} new emails")
+    typer.echo(f"Already saved: {summary.already_saved}")
+    if summary.undated:
+        typer.echo(f"Skipped {summary.undated} emails with no date.")

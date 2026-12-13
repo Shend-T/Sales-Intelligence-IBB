@@ -55,6 +55,9 @@ class Message(Base):
     __tablename__ = "messages"
     __table_args__ = (
         CheckConstraint("direction IN ('sent', 'received')", name="messages_direction_check"),
+        CheckConstraint(
+            "kind IN ('normal', 'bounce', 'auto_reply', 'bulk')", name="messages_kind_check"
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -62,6 +65,7 @@ class Message(Base):
     contact_id: Mapped[int | None] = mapped_column(ForeignKey("contacts.id"), index=True)
 
     direction: Mapped[str]
+    kind: Mapped[str] = mapped_column(server_default="normal")  # only "normal" is a real reply
     sent_at: Mapped[datetime] = mapped_column(index=True)
     from_email: Mapped[str]
     to_emails: Mapped[list[str]]

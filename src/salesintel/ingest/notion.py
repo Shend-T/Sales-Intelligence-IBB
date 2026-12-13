@@ -36,7 +36,7 @@ class Row:
 class Summary:
     added: int = 0
     updated: int = 0
-    unnamed: int = 0
+    skipped: int = 0
     combined: list[str] = field(default_factory=list)
 
 
@@ -87,13 +87,13 @@ def read_emails(text: str | None) -> tuple[list[str], str]:
 
 
 def parse_page(page: dict, source: dict) -> Row | None:
-    """Turn a Notion row into a Row, or None if it has no name."""
+    """Turn a Notion row into a Row, or None if it has no name or is listed in skip_names."""
     values = {}
     for column, notion_name in source["columns"].items():
         if notion_name not in page["properties"]:
             raise KeyError(f"{source['label']}: Notion has no column called {notion_name!r}")
         values[column] = read_property(page["properties"][notion_name])
-    if not values["name"]:
+    if not values["name"] or values["name"] in source.get("skip_names", []):
         return None
     emails, method = read_emails(values.pop("email"))
     values.setdefault("niche", source.get("niche"))
@@ -155,15 +155,15 @@ def save(rows: list[Row], session: Session) -> Summary:
 
 
 def import_contacts(sources: list[dict], token: str, session: Session) -> Summary:
-    rows, unnamed = [], 0
+    rows, skipped = [], 0
     for source in sources:
         for page in fetch_pages(source["data_source_id"], token):
             row = parse_page(page, source)
             if row:
                 rows.append(row)
             else:
-                unnamed += 1
+                skipped += 1
     rows, combined = combine_duplicates(rows)
     summary = save(rows, session)
-    summary.unnamed, summary.combined = unnamed, combined
+    summary.skipped, summary.combined = skipped, combined
     return summary

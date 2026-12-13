@@ -5,6 +5,7 @@ exports/
 reports/
 backups/
 config/sources.toml
+NOTES.md
 *.eml
 *.mbox
 *.dump

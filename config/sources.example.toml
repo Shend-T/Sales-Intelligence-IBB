@@ -22,6 +22,7 @@ label = "YouTubers"
 data_source_id = "00000000-0000-0000-0000-000000000000"
 segment = "youtuber"
 niche = "Horror"         # used for every row, when the table has no niche column
+skip_names = ["Template"]  # rows that are not real contacts
 
 [notion.columns]
 name = "YouTube Name"
